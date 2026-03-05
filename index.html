@@ -73,17 +73,6 @@
         header h1 { margin-bottom: 5px; font-size: 1.8rem; }
         header p { color: #e0f0ff; font-size: 0.9rem; }
 
-        @media (max-width: 768px) {
-            .header-content { flex-direction: column; gap: 10px; text-align: center; }
-            .header-text { text-align: center; }
-            header h1 { font-size: 1.4rem; }
-            .container { margin-top: 180px; }
-            
-            .gallery { grid-template-columns: 1fr !important; }
-            .project-card:nth-child(3) { width: 100% !important; }
-            #gameCanvas { width: 100%; height: auto; } /* Ajuste do jogo para mobile */
-        }
-
         .container {
             max-width: 1200px;
             margin: 130px auto 40px;
@@ -128,7 +117,7 @@
             gap: 20px;
             flex-wrap: wrap; 
         }
-        .formation-text { flex: 1; }
+        .formation-text { flex: 1; min-width: 250px; }
         .formation-proof { display: flex; justify-content: center; }
 
         .skills-container { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -201,7 +190,7 @@
         .contact-section { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; text-align: center; border-left: none; }
         .contact-section h2 { color: white; border-bottom: none; }
         .contact-links { display: flex; justify-content: center; gap: 20px; margin-top: 20px; flex-wrap: wrap; }
-        .contact-links a { text-decoration: none; color: var(--primary-color); background: white; padding: 12px 28px; border-radius: 30px; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; }
+        .contact-links a { text-decoration: none; color: var(--primary-color); background: white; padding: 12px 28px; border-radius: 30px; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; display: inline-block; }
         .contact-links a:hover { transform: scale(1.05); background: #eef2f5; }
 
         .cascade { opacity: 0; transform: translateY(50px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
@@ -215,7 +204,8 @@
         .modal-image-container { position: relative; max-width: 90%; max-height: 90vh; animation: modalFadeIn 0.3s ease-out; display: flex; justify-content: center; }
         .modal-image { width: 100%; height: auto; max-height: 90vh; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: block; }
         
-        #videoModal .modal-image-container { width: 800px; }
+        /* Correção para evitar que o modal de vídeo quebre no mobile */
+        #videoModal .modal-image-container { width: 100%; max-width: 800px; }
         .modal-video { width: 100%; height: auto; max-height: 85vh; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); outline: none; background: #000; }
 
         @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
@@ -233,7 +223,7 @@
         /* ESTILO DO JOGO */
         .game-section {
             text-align: center;
-            border-left: 6px solid #4CAF50; /* Cor diferente para destacar o jogo */
+            border-left: 6px solid #4CAF50;
         }
         .game-container {
             margin: 20px auto;
@@ -249,6 +239,7 @@
             display: block;
             margin: 0 auto;
             cursor: pointer;
+            touch-action: none; /* Impede a tela de rolar ao tocar no jogo pelo mobile */
         }
         .game-instructions {
             font-size: 0.9rem;
@@ -268,6 +259,43 @@
             font-weight: bold;
             cursor: pointer;
             z-index: 10;
+        }
+
+        /* ==========================================================
+           MEDIA QUERIES - RESPONSIVIDADE PARA TABLETS E CELULARES
+           ========================================================== */
+        @media (max-width: 768px) {
+            /* Cabeçalho */
+            .header-content { flex-direction: column; gap: 10px; text-align: center; padding: 10px 15px; }
+            .header-text { text-align: center; }
+            header h1 { font-size: 1.4rem; }
+            header p { font-size: 0.85rem; }
+            
+            /* Espaço abaixo do cabeçalho fixo */
+            .container { margin-top: 190px; padding: 0 15px; }
+            
+            /* Seções mais compactas no mobile */
+            section { padding: 20px 15px; margin-bottom: 20px; }
+            h2 { font-size: 1.35rem; }
+            
+            /* Formação Acadêmica - Empilhar para não quebrar */
+            .formation-item { flex-direction: column; text-align: center; gap: 15px; }
+            
+            /* Galeria de Projetos em 1 coluna */
+            .gallery { grid-template-columns: 1fr; gap: 20px; }
+            
+            /* Forçar a 3ª coluna a ocupar 100% de forma limpa */
+            .project-card:nth-child(3) { grid-column: auto; width: 100%; }
+            
+            /* Ajuste na altura dos vídeos em telas muito pequenas */
+            .project-card video, .project-card img, .double-video-container { height: 200px; }
+            
+            /* Reduzir o botão de contato e centralizar */
+            .contact-links { flex-direction: column; align-items: center; }
+            .contact-links a { width: 100%; max-width: 300px; text-align: center; }
+            
+            /* Canvas Jogo responsivo */
+            #gameCanvas { width: 100%; max-width: 600px; height: auto; }
         }
     </style>
 </head>
@@ -372,10 +400,13 @@
             
             <div class="gallery">
                 <div class="project-card">
-                    <video autoplay loop muted playsinline>
-                        <source src="paynel.mp4" type="video/mp4">
-                        Seu navegador não suporta vídeos.
-                    </video>
+                    <div class="video-thumb-container" data-video-src="paynel.mp4">
+                        <video autoplay loop muted playsinline>
+                            <source src="paynel.mp4" type="video/mp4">
+                            Seu navegador não suporta vídeos.
+                        </video>
+                        <div class="play-icon">▶️</div>
+                    </div>
                     <div class="project-info">
                         <h4>Painel de Chamada de Senhas</h4>
                         <p>Sistema desenvolvido com <strong>Node.js</strong> rodando em servidor local (via IP). O fluxo inicia com a chamada no computador do guichê, que reflete a senha e o local no painel da recepção.</p>
@@ -634,7 +665,7 @@
                 }
             });
             canvas.addEventListener('mousedown', jump);
-            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); });
+            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); }, {passive: false});
 
             startBtn.addEventListener('click', initGame);
 
